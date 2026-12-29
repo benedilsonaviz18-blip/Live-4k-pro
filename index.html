@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090611">
+<title>LIVE 4K PRO</title>
+<style>
+:root{color-scheme:dark;--bg:#090611;--panel:#151020;--purple:#a855f7;--pink:#d946ef;--muted:#b8a9ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#32124f 0,#100b1a 38%,var(--bg) 75%);color:#fff;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:24px 16px 48px}.brand{text-align:center;padding:22px 8px 26px}.logo{width:76px;height:76px;margin:auto auto 12px;border:1px solid #c084fc;border-radius:24px;display:grid;place-items:center;box-shadow:0 0 30px #a855f755,inset 0 0 24px #a855f733;font-size:30px}.brand h1{margin:0;font-size:30px;letter-spacing:2px;background:linear-gradient(90deg,#fff,#d8b4fe,#c084fc);-webkit-background-clip:text;color:transparent}.brand p{color:var(--muted);margin:7px 0 0;font-size:13px;letter-spacing:1.5px}
+.card{background:#171121dd;border:1px solid #56347788;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}.section-title{font-size:15px;font-weight:700;margin:0 0 13px}.pick{width:100%;border:1px dashed #b879f5;background:#251536;color:#fff;border-radius:16px;padding:18px 14px;font-size:15px;font-weight:700}.pick small{display:block;color:#cbb7df;font-weight:400;margin-top:5px}
+video{width:100%;max-height:340px;background:#050308;border-radius:14px;display:block;margin-top:12px}input[type=file]{display:none}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0;color:#e9ddf7;font-size:14px}input[type=range]{width:100%;accent-color:#c084fc}.select{width:100%;background:#251a33;color:white;border:1px solid #65418a;border-radius:12px;padding:13px;font-size:15px}.action{width:100%;border:0;border-radius:15px;padding:16px;font-size:16px;font-weight:800;color:white;background:linear-gradient(100deg,#7e22ce,#c026d3);box-shadow:0 8px 24px #a855f744}.action:disabled{opacity:.45}.secondary{width:100%;border:1px solid #7c4ba6;background:#21152d;color:#ead8ff;border-radius:13px;padding:13px;font-weight:700;margin-top:10px}.hint{color:#b9a9ca;font-size:12px;line-height:1.5}.status{font-size:13px;color:#e9d5ff;white-space:pre-wrap;margin-top:12px}.pill{display:inline-block;background:#32194a;color:#e9d5ff;border:1px solid #7441a0;padding:5px 9px;border-radius:999px;font-size:11px;margin:3px 4px 0 0}
+footer{text-align:center;color:#8e7ca2;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><div class="logo">▶</div><h1>LIVE 4K PRO</h1><p>VIDEO • MOVIMENTO • ULTRA HD</p><span class="pill">ANDROID</span><span class="pill">EDIÇÃO LOCAL</span></header>
+<section class="card">
+<h2 class="section-title">1. Escolha um vídeo</h2>
+<label class="pick" for="file">＋ Selecionar vídeo da galeria<small>O vídeo é processado no seu aparelho.</small></label>
+<input id="file" type="file" accept="video/*">
+<video id="preview" controls playsinline hidden></video>
+<div id="fileInfo" class="hint"></div>
+</section>
+<section class="card">
+<h2 class="section-title">2. Ajuste o trecho</h2>
+<div class="row"><label for="start">Início</label><strong id="startLabel">0,0 s</strong></div>
+<input id="start" type="range" min="0" max="0" step="0.1" value="0">
+<div class="row"><label for="end">Fim</label><strong id="endLabel">0,0 s</strong></div>
+<input id="end" type="range" min="0" max="0" step="0.1" value="0">
+<p class="hint">A exportação cria um clipe animado. O Android não possui um formato universal de Live Photo igual ao do iPhone.</p>
+</section>
+<section class="card">
+<h2 class="section-title">3. Qualidade de exportação</h2>
+<select id="quality" class="select"><option value="2160">4K Ultra HD (2160p)</option><option value="1080">Full HD (1080p)</option><option value="720">HD (720p)</option></select>
+<p class="hint">4K depende da resolução do vídeo original, do navegador e da capacidade do celular. Se não for compatível, escolha 1080p.</p>
+<button id="export" class="action" disabled>✨ Criar vídeo animado</button>
+<div id="status" class="status" role="status"></div>
+<a id="download" hidden><button class="secondary" type="button">Salvar vídeo criado</button></a>
+</section>
+<footer>LIVE 4K PRO • Protótipo inicial • Seus arquivos não são enviados para um servidor.</footer>
+</main>
+<script>
+const fileInput=document.getElementById('file'), video=document.getElementById('preview');
+const start=document.getElementById('start'), end=document.getElementById('end');
+const startLabel=document.getElementById('startLabel'), endLabel=document.getElementById('endLabel');
+const exportBtn=document.getElementById('export'), statusBox=document.getElementById('status');
+const download=document.getElementById('download'); let sourceUrl=null, sourceName='video';
+const fmt=n=>Number(n).toFixed(1).replace('.',',')+' s';
+function updateLabels(){startLabel.textContent=fmt(start.value);endLabel.textContent=fmt(end.value)}
+fileInput.addEventListener('change',()=>{
+ const f=fileInput.files[0]; if(!f)return;
+ if(sourceUrl)URL.revokeObjectURL(sourceUrl);
+ sourceUrl=URL.createObjectURL(f);sourceName=f.name.replace(/\.[^.]+$/,'')||'live4kpro';
+ video.src=sourceUrl;video.hidden=false;download.hidden=true;statusBox.textContent='';
+ video.onloadedmetadata=()=>{
+  const d=video.duration;start.max=d;end.max=d;start.value=0;end.value=d;
+  exportBtn.disabled=false;document.getElementById('fileInfo').textContent=`${f.name} • ${d.toFixed(1)} segundos • ${video.videoWidth}×${video.videoHeight}`;
+  updateLabels();
+ };
+});
+start.addEventListener('input',()=>{if(+start.value>+end.value)end.value=start.value;updateLabels()});
+end.addEventListener('input',()=>{if(+end.value<+start.value)start.value=end.value;updateLabels()});
+exportBtn.addEventListener('click',async()=>{
+ if(!video.src)return;
+ const from=+start.value,to=+end.value;
+ if(to-from<0.5){statusBox.textContent='Escolha um trecho de pelo menos 0,5 segundo.';return}
+ const targetH=+document.getElementById('quality').value;
+ const ratio=video.videoWidth/video.videoHeight;
+ const h=Math.min(targetH,video.videoHeight); const w=Math.round(h*ratio);
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d');
+ const stream=canvas.captureStream(30);
+ const mime=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ if(!mime){statusBox.textContent='Este navegador não oferece exportação de vídeo compatível.';return}
+ let recorder;try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.min(45000000,Math.max(8000000,w*h*5))})}
+ catch(e){statusBox.textContent='Não foi possível iniciar a exportação neste aparelho. Tente 1080p.';return}
+ const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const finished=new Promise(resolve=>recorder.onstop=()=>resolve(new Blob(chunks,{type:mime})));
+ exportBtn.disabled=true;download.hidden=true;statusBox.textContent='Preparando exportação… mantenha esta página aberta.';
+ const draw=()=>{if(video.readyState>=2)ctx.drawImage(video,0,0,w,h);if(recorder.state==='recording')requestAnimationFrame(draw)};
+ video.pause();video.currentTime=from;
+ await new Promise(resolve=>{const fn=()=>{video.removeEventListener('seeked',fn);resolve()};video.addEventListener('seeked',fn)});
+ recorder.start(250);video.play();requestAnimationFrame(draw);
+ const duration=(to-from)*1000;
+ await new Promise(resolve=>setTimeout(resolve,duration));
+ video.pause();recorder.stop();stream.getTracks().forEach(t=>t.stop());
+ const blob=await finished;const outUrl=URL.createObjectURL(blob);
+ const ext=mime.includes('mp4')?'mp4':'webm';
+ download.href=outUrl;download.download=sourceName+'_LIVE4KPRO.'+ext;download.hidden=false;
+ download.querySelector('button').textContent='⬇ Salvar vídeo animado';
+ statusBox.textContent=`Concluído! ${w}×${h} • ${(blob.size/1024/1024).toFixed(1)} MB • formato ${ext.toUpperCase()}.`;
+ exportBtn.disabled=false;video.currentTime=from;
+});
+</script>
+</body></html>
